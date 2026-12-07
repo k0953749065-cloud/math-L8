@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>皮克敏數學探險隊：整數四則運算</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Tone.js 用於皮克敏召集哨音 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- 載入 Google Fonts 圓體與清晰字體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+            background-color: #E8F5E9;
+            background-image:
+                radial-gradient(#A5D6A7 2.5px, transparent 2.5px),
+                radial-gradient(#C8E6C9 2.5px, #E8F5E9 2.5px);
+            background-size: 36px 36px;
+            background-position: 0 0, 18px 18px;
+            color: #1B4332;
+            overflow-x: hidden;
+        }
+
+        /* 皮克敏自然卡片與立體邊框 */
+        .pikmin-card {
+            background: #FFFFFF;
+            border: 3.5px solid #1B4332;
+            box-shadow: 0 6px 0 #1B4332;
+            border-radius: 1.5rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .pikmin-btn {
+            border: 3px solid #1B4332;
+            box-shadow: 0 4px 0 #1B4332;
+            transition: all 0.12s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .pikmin-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0px 0 #1B4332;
+        }
+
+        /* 台灣數學課本算式排版：等號向下對齊 */
+        .tw-math-block {
+            font-family: 'Noto Sans TC', monospace;
+            font-size: 1.15rem;
+            line-height: 1.85;
+            letter-spacing: 0.03em;
+            color: #1B4332;
+        }
+
+        .tw-math-step {
+            padding-left: 1.25rem;
+        }
+
+        /* 頁籤激活樣式 */
+        .tab-active {
+            background-color: #2D6A4F !important;
+            color: #FFFFFF !important;
+            transform: translateY(-2px);
+        }
+
+        /* 葉片與花朵浮動動畫 */
+        @keyframes sproutSway {
+            0%, 100% { transform: rotate(-6deg); }
+            50% { transform: rotate(6deg); }
+        }
+        .sprout-sway {
+            transform-origin: bottom center;
+            animation: sproutSway 2.4s ease-in-out infinite;
+        }
+
+        /* 隱藏數字輸入框上下箭頭 */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="pb-16">
+
+    <!-- 頂部導覽與皮克敏隊伍計分列 -->
+    <header class="sticky top-0 z-40 bg-[#1B4332]/95 backdrop-blur-md text-white border-b-4 border-[#52B788] shadow-lg">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- 品牌標題與紅皮克敏 SVG -->
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-[#40916C] rounded-2xl border-2 border-[#95D5B2] flex items-center justify-center shadow-inner">
+                    <!-- 可愛紅皮克敏小白花頭像 -->
+                    <svg viewBox="0 0 64 64" class="w-10 h-10">
+                        <!-- 頭頂花莖與白花 -->
+                        <path d="M32 24 Q30 12 36 8" stroke="#4ADE80" stroke-width="3.5" fill="none" stroke-linecap="round" class="sprout-sway"/>
+                        <g class="sprout-sway">
+                            <circle cx="36" cy="8" r="4.5" fill="#FFFFFF"/>
+                            <circle cx="32" cy="6" r="3.5" fill="#FFFFFF"/>
+                            <circle cx="40" cy="6" r="3.5" fill="#FFFFFF"/>
+                            <circle cx="33" cy="11" r="3.5" fill="#FFFFFF"/>
+                            <circle cx="39" cy="11" r="3.5" fill="#FFFFFF"/>
+                            <circle cx="36" cy="8" r="2.5" fill="#FACC15"/>
+                        </g>
+                        <!-- 紅色水滴頭部 -->
+                        <ellipse cx="32" cy="40" rx="15" ry="16" fill="#EF4444" stroke="#1B4332" stroke-width="2.5"/>
+                        <!-- 大眼睛 -->
+                        <circle cx="26" cy="36" r="4.5" fill="#FFFFFF" stroke="#1B4332" stroke-width="1.5"/>
+                        <circle cx="26.5" cy="36" r="2.2" fill="#111827"/>
+                        <circle cx="38" cy="36" r="4.5" fill="#FFFFFF" stroke="#1B4332" stroke-width="1.5"/>
+                        <circle cx="37.5" cy="36" r="2.2" fill="#111827"/>
+                        <!-- 尖鼻子 -->
+                        <path d="M29 42 Q32 49 35 42" fill="#DC2626" stroke="#1B4332" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-[#FACC15] text-[#1B4332] text-xs font-black px-2.5 py-0.5 rounded-full border border-[#1B4332]">國小數學 5上・第8單元</span>
+                        <span class="text-xs text-[#95D5B2] font-bold hidden sm:inline">台灣數學課本標準格式</span>
+                    </div>
+                    <h1 class="text-lg sm:text-xl font-black tracking-wide text-white">皮克敏數學探險隊：整數四則運算</h1>
+                </div>
+            </div>
+
+            <!-- 皮克敏隊伍人數與音效切換 -->
+            <div class="flex items-center gap-2.5">
+                <div class="bg-[#2D6A4F] border-2 border-[#74C69D] px-3.5 py-1.5 rounded-2xl flex items-center gap-2">
+                    <span class="text-lg">🌱</span>
+                    <div class="leading-tight">
+                        <div class="text-[11px] text-[#B7E4C7] font-bold">集合皮克敏</div>
+                        <div class="text-sm sm:text-base font-black text-[#FACC15]"><span id="score-count">5</span> 隻</div>
+                    </div>
+                </div>
+                <button id="sound-toggle" onclick="toggleSound()" class="pikmin-btn bg-[#FACC15] text-[#1B4332] px-3 py-2 rounded-xl font-black text-xs sm:text-sm" title="切換召集哨音">
+                    📯 哨音：開
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 浮動鼓勵提示氣泡 -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-[#1B4332] text-white border-4 border-[#52B788] rounded-2xl p-4 shadow-2xl flex items-center gap-3 transition-all">
+        <span id="toast-icon" class="text-3xl">🌱</span>
+        <p id="toast-msg" class="text-sm sm:text-base font-bold leading-snug"></p>
+    </div>
+
+    <!-- 主內容區 -->
+    <main class="max-w-5xl mx-auto px-4 pt-6 space-y-6">
+
+        <!-- 6 大主題分頁導覽列 -->
+        <nav class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            <button onclick="switchTab('warm')" id="tab-warm" class="pikmin-btn tab-active bg-white text-[#1B4332] py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm text-center">
+                🌿 暖身與規則
+            </button>
+            <button onclick="switchTab('sec81')" id="tab-sec81" class="pikmin-btn bg-white text-[#1B4332] py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm text-center">
+                📦 8-1 兩步驟連除
+            </button>
+            <button onclick="switchTab('sec82')" id="tab-sec82" class="pikmin-btn bg-white text-[#1B4332] py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm text-center">
+                🛒 8-2 多步驟問題
+            </button>
+            <button onclick="switchTab('sec83')" id="tab-sec83" class="pikmin-btn bg-white text-[#1B4332] py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm text-center">
+                🏕️ 8-3 分配律特訓
+            </button>
+            <button onclick="switchTab('sec84')" id="tab-sec84" class="pikmin-btn bg-white text-[#1B4332] py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm text-center">
+                🍬 8-4 平均問題
+            </button>
+            <button onclick="switchTab('quiz')" id="tab-quiz" class="pikmin-btn bg-white text-[#1B4332] py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm text-center">
+                🏆 練習百分百
+            </button>
+        </nav>
+
+        <!-- ==================== 分頁 0：暖身與四年級規則 (P.106-107) ==================== -->
+        <section id="panel-warm" class="space-y-6">
+            <!-- 四年級四則運算三大法則 -->
+            <div class="pikmin-card p-5 sm:p-6 space-y-4">
+                <div class="flex items-center gap-2 border-b-2 border-[#D8F3DC] pb-3">
+                    <span class="bg-[#2D6A4F] text-white text-xs font-black px-3 py-1 rounded-full">課本 P.106 復習</span>
+                    <h2 class="text-lg sm:text-xl font-black">四年級整數四則運算三大口訣</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-[#FEF2F2] border-2 border-[#EF4444] rounded-2xl p-4 space-y-1.5">
+                        <div class="font-black text-[#DC2626] text-base">① 有 (　) 的算式</div>
+                        <p class="text-sm font-bold text-gray-700">不管裡面是加減還是乘除，一定要<span class="underline decoration-wavy decoration-red-500">先算 (　) 內的算式</span>！</p>
+                    </div>
+                    <div class="bg-[#FEFCE8] border-2 border-[#EAB308] rounded-2xl p-4 space-y-1.5">
+                        <div class="font-black text-[#B45309] text-base">② 只有加減 或 只有乘除</div>
+                        <p class="text-sm font-bold text-gray-700">沒有括號時，全部依照順序<span class="underline decoration-wavy decoration-amber-500">由左而右計算</span>！</p>
+                    </div>
+                    <div class="bg-[#EFF6FF] border-2 border-[#3B82F6] rounded-2xl p-4 space-y-1.5">
+                        <div class="font-black text-[#1D4ED8] text-base">③ 加減乘除混合</div>
+                        <p class="text-sm font-bold text-gray-700">沒有括號時，一定要<span class="underline decoration-wavy decoration-blue-500">先乘除、後加減</span>！</p>
+                    </div>
+                </div>
+
+                <!-- 簡化計算好朋友 -->
+                <div class="bg-[#F0FDF4] border-2 border-[#22C55E] rounded-2xl p-4 space-y-3">
+                    <div class="font-black text-[#15803D] text-base">✨ 四年級簡化計算「湊整數好朋友」</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm font-bold">
+                        <div class="bg-white p-3 rounded-xl border border-green-200 tw-math-block">
+                            <div class="text-xs text-green-700 font-black mb-1">① 先乘再除 ＝ 先除再乘</div>
+                            <div>33 × 7 ÷ 3 ＝ 231 ÷ 3 ＝ 77</div>
+                            <div>33 ÷ 3 × 7 ＝ 11 × 7 ＝ 77</div>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-green-200 tw-math-block">
+                            <div class="text-xs text-green-700 font-black mb-1">② 湊 10、湊 100、湊 1000</div>
+                            <div>5 × 2 ＝ 10　｜　25 × 4 ＝ 100</div>
+                            <div>125 × 8 ＝ 1000</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 課本 P.107 野柳女王鉛筆暖身題 -->
+            <div class="pikmin-card p-5 sm:p-6 space-y-4">
+                <div class="flex items-center gap-2 border-b-2 border-[#D8F3DC] pb-3">
+                    <span class="bg-[#D97706] text-white text-xs font-black px-3 py-1 rounded-full">課本 P.107 暖身題</span>
+                    <h2 class="text-lg sm:text-xl font-black">野柳地質公園「女王鉛筆」</h2>
+                </div>
+                <p class="font-bold text-base leading-relaxed bg-[#FFFBEB] p-4 rounded-xl border-2 border-[#F59E0B]">
+                    👑 紀念品店販賣「女王鉛筆」，邁思買來送給 <span class="text-[#DC2626] font-black">四人小隊</span>，每人 <span class="text-[#DC2626] font-black">2 枝</span>，一共付了 <span class="text-[#DC2626] font-black">792 元</span>，一枝「女王鉛筆」是多少元？
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <button onclick="checkWarmPencil(this, 198)" class="pikmin-btn bg-white hover:bg-[#FEF2F2] p-4 rounded-2xl text-center">
+                        <div class="text-xs font-black text-gray-500">① 選項一</div>
+                        <div class="text-xl font-black mt-1">198 元</div>
+                    </button>
+                    <button onclick="checkWarmPencil(this, 99)" class="pikmin-btn bg-white hover:bg-[#F0FDF4] p-4 rounded-2xl text-center">
+                        <div class="text-xs font-black text-gray-500">② 選項二</div>
+                        <div class="text-xl font-black mt-1">99 元</div>
+                    </button>
+                    <button onclick="checkWarmPencil(this, 396)" class="pikmin-btn bg-white hover:bg-[#FEF2F2] p-4 rounded-2xl text-center">
+                        <div class="text-xs font-black text-gray-500">③ 選項三</div>
+                        <div class="text-xl font-black mt-1">396 元</div>
+                    </button>
+                </div>
+
+                <div id="warm-pencil-sol" class="hidden bg-[#ECFDF5] border-2 border-[#059669] rounded-xl p-4 tw-math-block">
+                    <div class="font-black text-[#065F46] mb-1">✅ 課本標準併式解法：</div>
+                    <div>792 ÷ 4 ÷ 2　　或　　792 ÷ ( 4 × 2 )</div>
+                    <div class="tw-math-step">＝ 198 ÷ 2　　　　　　＝ 792 ÷ 8</div>
+                    <div class="tw-math-step">＝ 99　　　　　　　　＝ 99</div>
+                    <div class="font-black text-[#DC2626] mt-1">答：99元</div>
+                </div>
+            </div>
+
+            <!-- 暖身單元類似題練習區 -->
+            <div id="practice-warm" class="pikmin-card p-5 sm:p-6 bg-gradient-to-br from-[#ECFDF5] to-[#D8F3DC] space-y-4"></div>
+        </section>
+
+        <!-- ==================== 分頁 1：8-1 兩步驟連除問題 (P.108-109) ==================== -->
+        <section id="panel-sec81" class="hidden space-y-6">
+            <!-- 互動演示：24 枝女王鉛筆分裝 -->
+            <div class="pikmin-card p-5 sm:p-6 space-y-4">
+                <div class="flex items-center gap-2 border-b-2 border-[#D8F3DC] pb-3">
+                    <span class="bg-[#2D6A4F] text-white text-xs font-black px-3 py-1 rounded-full">課本 P.108 互動</span>
+                    <h2 class="text-lg sm:text-xl font-black">8-1 兩步驟連除問題：24 枝鉛筆怎麼裝？</h2>
+                </div>
+                <p class="font-bold text-sm sm:text-base">
+                    老師買了 <span class="text-[#DC2626] font-black">24 枝</span>女王鉛筆，每 <span class="text-[#2563EB] font-black">2 枝</span>裝成一包，每 <span class="text-[#059669] font-black">3 包</span>裝成一盒，共裝成幾盒？
+                </p>
+
+                <!-- 互動按鈕控制分裝階段 -->
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="setPencilStep(0)" class="pikmin-btn bg-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-black">① 全部 24 枝散裝</button>
+                    <button onclick="setPencilStep(1)" class="pikmin-btn bg-[#DBEAFE] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-black">② 每 2 枝裝一包 (12包)</button>
+                    <button onclick="setPencilStep(2)" class="pikmin-btn bg-[#D1FAE5] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-black">③ 每 3 包裝一盒 (4盒)</button>
+                </div>
+
+                <div id="pencil-visual" class="bg-[#F8FAFC] border-2 border-dashed border-[#94A3B8] rounded-2xl p-4 min-h-[110px] flex flex-wrap gap-2 items-center justify-center"></div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 tw-math-block">
+                    <div class="bg-[#EFF6FF] border-2 border-[#3B82F6] rounded-xl p-4">
+                        <div class="text-xs font-black text-[#1D4ED8] mb-1">方法一：先算有幾包，再算有幾盒</div>
+                        <div>24 ÷ 2 ÷ 3</div>
+                        <div class="tw-math-step">＝ 12 ÷ 3</div>
+                        <div class="tw-math-step">＝ 4</div>
+                        <div class="font-black text-[#DC2626] mt-1">答：4盒</div>
+                    </div>
+                    <div class="bg-[#ECFDF5] border-2 border-[#10B981] rounded-xl p-4">
+                        <div class="text-xs font-black text-[#047857] mb-1">方法二：先算一盒有幾枝，再算有幾盒</div>
+                        <div>24 ÷ ( 2 × 3 )</div>
+                        <div class="tw-math-step">＝ 24 ÷ 6</div>
+                        <div class="tw-math-step">＝ 4</div>
+                        <div class="font-black text-[#DC2626] mt-1">答：4盒</div>
+                    </div>
+                </div>
+                <div class="bg-[#FEF9C3] border-2 border-[#CA8A04] rounded-xl p-3 text-center font-black text-sm sm:text-base text-[#854D0E]">
+                    💡 發現規律：連除兩數與除以兩數之積的結果相同！　a ÷ b ÷ c ＝ a ÷ ( b × c )
+                </div>
+            </div>
+
+            <!-- 課本 P.108 做做看（學生親自點選相同／不相同） -->
+            <div class="pikmin-card p-5 sm:p-6 space-y-4">
+                <div class="flex items-center gap-2 border-b-2 border-[#D8F3DC] pb-3">
+                    <span class="bg-[#0284C7] text-white text-xs font-black px-3 py-1 rounded-full">課本 P.108 做做看</span>
+                    <h2 class="text-lg sm:text-xl font-black">上、下兩個算式的結果相同嗎？請點選判斷</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-[#EFF6FF] p-4 rounded-xl border-2 border-[#1B4332] space-y-2">
+                        <p class="font-bold text-sm text-[#1D4ED8]">① 判斷上、下兩個算式結果是否相同：</p>
+                        <div class="tw-math-block font-bold bg-white p-3 rounded-lg border border-blue-200">
+                            <div>3600 ÷ 45 ÷ 8</div>
+                            <div>3600 ÷ ( 45 × 8 )</div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="checkSameDiff(this, true, '答對了！連除兩數等於除以兩數之積，結果相同！')" class="pikmin-btn flex-1 bg-white py-2 rounded-xl font-bold">☐ 相同</button>
+                            <button onclick="checkSameDiff(this, false, '再想想看！連除 45 再除 8，是不是剛好除以 ( 45 × 8 ) 呢？')" class="pikmin-btn flex-1 bg-white py-2 rounded-xl font-bold">☐ 不相同</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#EFF6FF] p-4 rounded-xl border-2 border-[#1B4332] space-y-2">
+                        <p class="font-bold text-sm text-[#1D4ED8]">② 判斷上、下兩個算式結果是否相同：</p>
+                        <div class="tw-math-block font-bold bg-white p-3 rounded-lg border border-blue-200">
+                            <div>336 ÷ ( 14 × 3 )</div>
+                            <div>336 ÷ 14 × 3</div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="checkSameDiff(this, false, '注意！下面是 × 3 不是 ÷ 3 喔！')" class="pikmin-btn flex-1 bg-white py-2 rounded-xl font-bold">☐ 相同</button>
+                            <button onclick="checkSameDiff(this, true, '答對了！336 ÷ ( 14 × 3 ) ＝ 8，而 336 ÷ 14 × 3 ＝ 72，不相同！')" class="pikmin-btn flex-1 bg-white py-2 rounded-xl font-bold">☐ 不相同</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 題目 3：P.109 速算填空 -->
+                <div class="bg-[#F0FDF4] p-4 rounded-xl border-2 border-[#15803D] space-y-3">
+                    <div class="font-black text-[#15803D]">⚡ 課本 P.109 連除速算挑戰</div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white p-3 rounded-xl border border-green-300 space-y-2">
+                            <div class="font-bold">① 1300 ÷ 25 ÷ 4 ＝ ？</div>
+                            <div class="text-xs text-gray-600 font-bold">提示：把後面兩數先相乘 ( 25 × 4 ＝ 100 )</div>
+                            <div class="flex items-center gap-2">
+                                <input type="number" id="in-81-1" class="w-24 px-3 py-1.5 border-2 border-[#1B4332] rounded-xl font-black text-center" placeholder="答案">
+                                <button onclick="checkNum('in-81-1', 13, 'sec81-fast1', '1300 ÷ ( 25 × 4 ) ＝ 1300 ÷ 100 ＝ 13！')" class="pikmin-btn bg-[#4ADE80] px-3 py-1.5 rounded-xl font-black text-xs">檢查</button>
+                            </div>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-green-300 space-y-2">
+                            <div class="font-bold">② 8800 ÷ 16 ÷ 110 ＝ ？</div>
+                            <div class="text-xs text-gray-600 font-bold">提示：先算 8800 ÷ 110 ＝ 80，再除以 16</div>
+                            <div class="flex items-center gap-2">
+                                <input type="number" id="in-81-2" class="w-24 px-3 py-1.5 border-2 border-[#1B4332] rounded-xl font-black text-center" placeholder="答案">
+                                <button onclick="checkNum('in-81-2', 5, 'sec81-fast2', '8800 ÷ 110 ÷ 16 ＝ 80 ÷ 16 ＝ 5！')" class="pikmin-btn bg-[#4ADE80] px-3 py-1.5 rounded-xl font-black text-xs">檢查</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 8-1 單元類似題練習區 -->
+            <div id="practice-sec81" class="pikmin-card p-5 sm:p-6 bg-gradient-to-br from-[#ECFDF5] to-[#D8F3DC] space-y-4"></div>
+        </section>
+
+        <!-- ==================== 分頁 2：8-2 多步驟問題 (P.110-112) ==================== -->
+        <section id="panel-sec82" class="hidden space-y-6">
+            <div class="pikmin-card p-5 sm:p-6 space-y-4">
+                <div class="flex items-center gap-2 border-b-2 border-[#D8F3DC] pb-3">
+                    <span class="bg-[#2D6A4F] text-white text-xs font-black px-3 py-1 rounded-full">課本 P.110-112</span>
+                    <h2 class="text-lg sm:text-xl font-black">8-2 多步驟併式與巧算</h2>
+                </div>
+
+                <!-- 題目 1 & 2：文具觀光工廠 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-[#FFFBEB] p-4 rounded-xl border-2 border-[#F59E0B] space-y-2">
+                        <div class="font-black text-[#B45309]">① 湊整百加法巧算 (P.110)</div>
+                        <p class="text-sm font-bold">豆豆買 4 樣商品：120 元、195 元、105 元和 80 元，共花了多少元？</p>
+                        <div class="bg-white p-3 rounded-lg border border-amber-200 tw-math-block text-sm">
+                            <div>120 ＋ 195 ＋ 105 ＋ 80</div>
+                            <div class="tw-math-step">＝ ( 120 ＋ 80 ) ＋ ( 195 ＋ 105 )</div>
+                            <div class="tw-math-step">＝ 200 ＋ 300 ＝ 500</div>
+                        </div>
+                        <div class="flex items-center gap-2 pt-1">
+                            <input type="number" id="in-82-1" class="w-24 px-3 py-1.5 border-2 border-[#1B4332] rounded-xl font-black text-center" placeholder="答案">
+                            <span class="font-bold text-sm">元</span>
+                            <button onclick="checkNum('in-82-1', 500, 'sec82-q1', '120 配 80 湊 200，195 配 105 湊 300，共 500 元！')" class="pikmin-btn bg-[#FACC15] px-3 py-1.5 rounded-xl font-black text-xs">送出</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#FEF2F2] p-4 rounded-xl border-2 border-[#EF4444] space-y-2">
+                        <div class="font-black text-[#DC2626]">② 連減變減去總和 (P.110)</div>
+                        <p class="text-sm font-bold">500 張抽獎券，三天分別發出 175 張、125 張和 130 張，還剩下幾張？</p>
+                        <div class="bg-white p-3 rounded-lg border border-red-200 tw-math-block text-sm">
+                            <div>500 － 175 － 125 － 130</div>
+                            <div class="tw-math-step">＝ 500 － ( 175 ＋ 125 ＋ 130 )</div>
+                            <div class="tw-math-step">＝ 500 － 430 ＝ 70</div>
+                        </div>
+                        <div class="flex items-center gap-2 pt-1">
+                            <input type="number" id="in-82-2" class="w-24 px-3 py-1.5 border-2 border-[#1B4332] rounded-xl font-black text-center" placeholder="答案">
+                            <span class="font-bold text-sm">張</span>
+                            <button onclick="checkNum('in-82-2', 70, 'sec82-q2', '連減多個數，等於減去這些數的總和，剩下 70 張！')" class="pikmin-btn bg-[#4ADE80] px-3 py-1.5 rounded-xl font-black text-xs">送出</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 題目 3 & 4：大賣場購物 (P.112) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-[#EFF6FF] p-4 rounded-xl border-2 border-[#3B82F6] space-y-2">
+                        <div class="font-black text-[#1D4ED8]">③ 大賣場買蘋果找零 (P.112)</div>
+                        <p class="text-sm font-bold">3 顆蘋果賣 150 元，媽媽買 9 顆，付一張 1000 元鈔票，可以找回幾元？</p>
+                        <div class="bg-white p-3 rounded-lg border border-blue-200 tw-math-block text-sm">
+                            <div>1000 － 150 × ( 9 ÷ 3 )</div>
+                            <div class="tw-math-step">＝ 1000 － 150 × 3 ＝ 550</div>
+                        </div>
+                        <div class="flex items-center gap-2 pt-1">
+                            <input type="number" id="in-82-3" class="w-24 px-3 py-1.5 border-2 border-[#1B4332] rounded-xl font-black text-center" placeholder="答案">
+                            <span class="font-bold text-sm">元</span>
+                            <button onclick="checkNum('in-82-3', 550, 'sec82-q3', '9 顆是 3 顆的 3 倍，花掉 450 元，找回 550 元！')" class="pikmin-btn bg-[#4ADE80] px-3 py-1.5 rounded-xl font-black text-xs">送出</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#ECFDF5] p-4 rounded-xl border-2 border-[#10B981] space-y-2">
+                        <div class="font-black text-[#047857]">④ 蛋塔與布丁單價 (P.112)</div>
+                        <p class="text-sm font-bold">買 9 個蛋塔和 5 個布丁共花 415 元，1 個蛋塔 35 元，1 個布丁賣多少元？</p>
+                        <div class="bg-white p-3 rounded-lg border border-emerald-200 tw-math-block text-sm">
+                            <div>( 415 － 35 × 9 ) ÷ 5</div>
+                            <div class="tw-math-step">＝ ( 415 － 315 ) ÷ 5 ＝ 20</div>
+                        </div>
+                        <div class="flex items-center gap-2 pt-1">
+                            <input type="number" id="in-82-4" class="w-24 px-3 py-1.5 border-2 border-[#1B4332] rounded-xl font-black text-center" placeholder="答案">
+                            <span class="font-bold text-sm">元</span>
+                            <button onclick="checkNum('in-82-4', 20, 'sec82-q4', '扣掉 9 個蛋塔 315 元，剩下 100 元平分給 5 個布丁，每個 20 元！')" class="pikmin-btn bg-[#4ADE80] px-3 py-1.5 rounded-xl font-black text-xs">送出</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 8-2 單元類似題練習區 -->
+            <div id="practice-sec82" class="pikmin-card p-5 sm:p-6 bg-gradient-to-br from-[#ECFDF5] to-[#D8F3DC] space-y-4"></div>
+        </section>
+
+        <!-- ==================== 分頁 3：8-3 分配律 (P.113-116) ==================== -->
+        <section id="panel-sec83" class="hidden space-y-6">
+            <!-- 露營區與烤肉區面積視覺化 (P.113) -->
+            <div class="pikmin-card p-5 sm:p-6 space-y-4">
+                <div class="flex items-center gap-2 border-b-2 border-[#D8F3DC] pb-3">
+                    <span class="bg-[#2D6A4F] text-white text-xs font-black px-3 py-1 rounded-full">課本 P.113 面積圖解</span>
+                    <h2 class="text-lg sm:text-xl font-black">8-3 分配律：露營區和烤肉區合起來幾平方公尺？</h2>
+                </div>
+
+                <!-- 互動長方形面積圖 -->
+                <div class="bg-[#F8FAFC] p-4 rounded-2xl border-2 border-[#1B4332] space-y-3">
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="setAreaMode('split')" class="pikmin-btn bg-[#FEF08A] px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm">方式 A：分開算再相加</button>
+                        <button onclick="setAreaMode('merge')" class="pikmin-btn bg-[#BBF7D0] px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm">方式 B：合併成大長方形</button>
+                    </div>
+
+                    <div id="area-box" class="flex items-stretch h-36 rounded-xl overflow-hidden border-2 border-[#1B4332] transition-all">
+                        <div class="w-[73%] bg-[#86EFAC] flex flex-col items-center justify-center p-2 border-r-2 border-dashed border-[#1B4332]">
+                            <span class="font-black text-sm sm:text-base">⛺ 露營區</span>
+                            <span class="text-xs font-bold">長 22 m × 寬 16 m</span>
+                        </div>
+                        <div class="w-[27%] bg-[#FDE68A] flex flex-col items-center justify-center p-2">
+                            <span class="font-black text-sm sm:text-base">🍖 烤肉區</span>
+                            <span class="text-xs font-bold">長 8 m × 寬 16 m</span>
+                        </div>
+                    </div>
+
+                    <div id="area-formula" class="bg-white p-3.5 rounded-xl border border-gray-300 tw-math-block text-sm sm:text-base">
+                        <div>22 × 16 ＋ 8 × 16 ＝ 352 ＋ 128 ＝ 480（平方公尺）</div>
+                    </div>
+                </div>
+
+                <!-- P.114 做做看 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-[#F0FDF4] p-4 rounded-xl border-2 border-[#22C55E] space-y-2">
+                        <div class="font-black text-[#15803D]">① 加法分配律 (P.114)</div>
+                        <div class="tw-math-block text-sm">
+                            <div>85 × 19 ＋ 85 × 31</div>
+                            <div class="tw-math-step">＝ 85 × ( 19 ＋ 31 )</div>
+                            <div class="tw-math-step">＝ 85 × 50 ＝ ？</div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="in-83-1" class="w-28 px-3 py-1.5 border-2 border-[#1B4332] rounded-xl font-black text-center" placeholder="答案">
+                            <button onclick="checkNum('in-83-1', 4250, 'sec83-q1', '85 × 50 ＝ 4250，湊成整十超好算！')" class="pikmin-btn bg-[#4ADE80] px-3 py-1.5 rounded-xl font-black text-xs">檢查</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#EFF6FF] p-4 rounded-xl border-2 border-[#3B82F6] space-y-2">
+                        <div class="font-black text-[#1D4ED8]">② 減法分配律 (P.114)</div>
+                        <div class="tw-math-block text-sm">
+                            <div>134 × 57 － 134 × 37</div>
+                            <div class="tw-math-step">＝ 134 × ( 57 － 37 )</div>
+                            <div class="tw-math-step">＝ 134 × 20 ＝ ？</div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="in-83-2" class="w-28 px-3 py-1.5 border-2 border-[#1B4332] rounded-xl font-black text-center" placeholder="答案">
+                            <button onclick="checkNum('in-83-2', 2680, 'sec83-q2', '134 × 20 ＝ 2680！')" class="pikmin-btn bg-[#4ADE80] px-3 py-1.5 rounded-xl font-black text-xs">檢查</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 課本 P.116 數字鍵 9 壞掉的計算機實驗室 -->
+            <div class="pikmin-card p-5 sm:p-6 space-y-4">
+                <div class="flex items-center gap-2 border-b-2 border-[#D8F3DC] pb-3">
+                    <span class="bg-[#DC2626] text-white text-xs font-black px-3 py-1 rounded-full">課本 P.116 趣味挑戰</span>
+                    <h2 class="text-lg sm:text-xl font-black">數字鍵「9」壞掉的計算機！怎麼算 825 × 998？</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                    <div class="bg-[#1E293B] text-white p-4 rounded-2xl border-4 border-[#0F172A] space-y-3">
+                        <div class="bg-[#94A3B8] text-[#0F172A] font-mono font-black text-right text-xl px-3 py-2 rounded-lg" id="calc-display">0</div>
+                        <div class="grid grid-cols-4 gap-2 text-center font-black text-sm">
+                            <button onclick="pressCalc('7')" class="bg-slate-700 hover:bg-slate-600 py-2 rounded-lg">7</button>
+                            <button onclick="pressCalc('8')" class="bg-slate-700 hover:bg-slate-600 py-2 rounded-lg">8</button>
+                            <button onclick="showToast('💥', '哎呀！數字鍵 9 壞掉了，按不出來！')" class="bg-red-900/60 text-red-400 border-2 border-dashed border-red-500 py-2 rounded-lg cursor-not-allowed">9 壞</button>
+                            <button onclick="clearCalc()" class="bg-amber-600 py-2 rounded-lg">C</button>
+                            <button onclick="pressCalc('4')" class="bg-slate-700 hover:bg-slate-600 py-2 rounded-lg">4</button>
+                            <button onclick="pressCalc('5')" class="bg-slate-700 hover:bg-slate-600 py-2 rounded-lg">5</button>
+                            <button onclick="pressCalc('6')" class="bg-slate-700 hover:bg-slate-600 py-2 rounded-lg">6</button>
+                            <button onclick="pressCalc('*')" class="bg-emerald-700 py-2 rounded-lg">×</button>
+                            <button onclick="pressCalc('1')" class="bg-slate-700 hover:bg-slate-600 py-2 rounded-lg">1</button>
+                            <button onclick="pressCalc('2')" class="bg-slate-700 hover:bg-slate-600 py-2 rounded-lg">2</button>
+                            <button onclick="pressCalc('3')" class="bg-slate-700 hover:bg-slate-600 py-2 rounded-lg">3</button>
+                            <button onclick="pressCalc('-')" class="bg-emerald-700 py-2 rounded-lg">－</button>
+                            <button onclick="pressCalc('0')" class="bg-slate-700 hover:bg-slate-600 py-2 rounded-lg">0</button>
+                            <button onclick="pressCalc('(')" class="bg-slate-600 py-2 rounded-lg">(</button>
+                            <button onclick="pressCalc(')')" class="bg-slate-600 py-2 rounded-lg">)</button>
+                            <button onclick="evalCalc()" class="bg-yellow-500 text-slate-900 py-2 rounded-lg">＝</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#FFFBEB] p-4 rounded-xl border-2 border-[#F59E0B] space-y-2 tw-math-block text-sm">
+                        <div class="font-black text-[#B45309] text-base">💡 分配律妙招：把 998 想成 ( 1000 － 2 )</div>
+                        <div>825 × 998</div>
+                        <div class="tw-math-step">＝ 825 × ( 1000 － 2 )</div>
+                        <div class="tw-math-step">＝ 825 × 1000 － 825 × 2</div>
+                        <div class="tw-math-step">＝ 825000 － 1650</div>
+                        <div class="tw-math-step font-black text-[#DC2626]">＝ 823350</div>
+                        <p class="text-xs font-bold text-gray-600 pt-1">試試看在左邊壞掉 9 的計算機輸入：<br><code class="bg-white px-2 py-0.5 rounded border">825*(1000-2)</code> 再按 ＝！</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 8-3 單元類似題練習區 -->
+            <div id="practice-sec83" class="pikmin-card p-5 sm:p-6 bg-gradient-to-br from-[#ECFDF5] to-[#D8F3DC] space-y-4"></div>
+        </section>
+
+        <!-- ==================== 分頁 4：8-4 平均問題 (P.117-118 & P.121) ==================== -->
+        <section id="panel-sec84" class="hidden space-y-6">
+            <!-- 糖果盤取多補少動畫 (P.117) -->
+            <div class="pikmin-card p-5 sm:p-6 space-y-4">
+                <div class="flex items-center gap-2 border-b-2 border-[#D8F3DC] pb-3">
+                    <span class="bg-[#2D6A4F] text-white text-xs font-black px-3 py-1 rounded-full">課本 P.117 取多補少</span>
+                    <h2 class="text-lg sm:text-xl font-black">8-4 平均問題：讓三盤糖果一樣多！</h2>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 text-center">
+                    <div class="bg-[#FEF2F2] border-2 border-[#EF4444] rounded-2xl p-3">
+                        <div class="font-black text-[#DC2626]">甲盤</div>
+                        <div id="candy-a" class="text-2xl font-black my-1">20 顆</div>
+                        <div id="candy-dots-a" class="text-xs tracking-tighter text-red-500"></div>
+                    </div>
+                    <div class="bg-[#ECFDF5] border-2 border-[#10B981] rounded-2xl p-3">
+                        <div class="font-black text-[#047857]">乙盤</div>
+                        <div id="candy-b" class="text-2xl font-black my-1">25 顆</div>
+                        <div id="candy-dots-b" class="text-xs tracking-tighter text-emerald-600"></div>
+                    </div>
+                    <div class="bg-[#EFF6FF] border-2 border-[#3B82F6] rounded-2xl p-3">
+                        <div class="font-black text-[#1D4ED8]">丙盤</div>
+                        <div id="candy-c" class="text-2xl font-black my-1">30 顆</div>
+                        <div id="candy-dots-c" class="text-xs tracking-tighter text-blue-600"></div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-2 justify-center">
+                    <button onclick="animateCandy(false)" class="pikmin-btn bg-white px-4 py-2 rounded-xl font-black text-xs sm:text-sm">↩️ 恢復原本數量</button>
+                    <button onclick="animateCandy(true)" class="pikmin-btn bg-[#FACC15] px-4 py-2 rounded-xl font-black text-xs sm:text-sm">✨ 從丙盤拿 5 顆補到甲盤（平均）</button>
+                </div>
+
+                <div class="bg-[#F0FDF4] p-3.5 rounded-xl border-2 border-[#22C55E] tw-math-block text-sm sm:text-base">
+                    <div class="font-black text-[#15803D]">📘 總和平分算式：</div>
+                    <div>( 20 ＋ 25 ＋ 30 ) ÷ 3 ＝ 75 ÷ 3 ＝ 25（顆）</div>
+                </div>
+            </div>
+
+            <!-- 課本 P.118 & P.121 應用題 -->
+            <div class="pikmin-card p-5 sm:p-6 space-y-4">
+                <div class="flex items-center gap-2 border-b-2 border-[#D8F3DC] pb-3">
+                    <span class="bg-[#7C3AED] text-white text-xs font-black px-3 py-1 rounded-full">課本 P.118 & P.121</span>
+                    <h2 class="text-lg sm:text-xl font-black">平均分數與「一題多解」挑戰</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-[#F5F3FF] p-4 rounded-xl border-2 border-[#8B5CF6] space-y-2">
+                        <div class="font-black text-[#6D28D9]">① 豆豆四次數學平均 (P.118)</div>
+                        <p class="text-sm font-bold">四次考試分數為 89 分、95 分、94 分和 98 分，平均分數是幾分？</p>
+                        <div class="flex items-center gap-2 pt-1">
+                            <input type="number" id="in-84-1" class="w-24 px-3 py-1.5 border-2 border-[#1B4332] rounded-xl font-black text-center" placeholder="答案">
+                            <span class="font-bold text-sm">分</span>
+                            <button onclick="checkNum('in-84-1', 94, 'sec84-q1', '( 89 ＋ 95 ＋ 94 ＋ 98 ) ÷ 4 ＝ 376 ÷ 4 ＝ 94 分！')" class="pikmin-btn bg-[#4ADE80] px-3 py-1.5 rounded-xl font-black text-xs">送出</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#FFFBEB] p-4 rounded-xl border-2 border-[#F59E0B] space-y-2">
+                        <div class="font-black text-[#B45309]">② 目標平均反推分數 (P.121 做做看)</div>
+                        <p class="text-sm font-bold">豆豆前三次測驗平均 82 分，第四次要考幾分，才會讓四次平均是 85 分？</p>
+                        <div class="flex items-center gap-2 pt-1">
+                            <input type="number" id="in-84-2" class="w-24 px-3 py-1.5 border-2 border-[#1B4332] rounded-xl font-black text-center" placeholder="答案">
+                            <span class="font-bold text-sm">分</span>
+                            <button onclick="checkNum('in-84-2', 94, 'sec84-q2', '85 × 4 － 82 × 3 ＝ 340 － 246 ＝ 94 分！')" class="pikmin-btn bg-[#FACC15] px-3 py-1.5 rounded-xl font-black text-xs">送出</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 8-4 單元類似題練習區 -->
+            <div id="practice-sec84" class="pikmin-card p-5 sm:p-6 bg-gradient-to-br from-[#ECFDF5] to-[#D8F3DC] space-y-4"></div>
+        </section>
+
+        <!-- ==================== 分頁 5：練習百分百總挑戰 (P.119-120) ==================== -->
+        <section id="panel-quiz" class="hidden space-y-6">
+            <!-- 是非題觀念大考驗 (P.119) -->
+            <div class="pikmin-card p-5 sm:p-6 space-y-4">
+                <div class="flex items-center gap-2 border-b-2 border-[#D8F3DC] pb-3">
+                    <span class="bg-[#2D6A4F] text-white text-xs font-black px-3 py-1 rounded-full">課本 P.119 練習百分百</span>
+                    <h2 class="text-lg sm:text-xl font-black">觀念是非題：正確按 ○，錯誤按 ✕</h2>
+                </div>
+                <div id="tf-container" class="space-y-3"></div>
+            </div>
+
+            <!-- 課本 P.120 綜合題：抓出豆豆算錯的步驟！ -->
+            <div class="pikmin-card p-5 sm:p-6 space-y-4">
+                <div class="flex items-center gap-2 border-b-2 border-[#D8F3DC] pb-3">
+                    <span class="bg-[#DC2626] text-white text-xs font-black px-3 py-1 rounded-full">課本 P.120 綜合捉蟲題</span>
+                    <h2 class="text-lg sm:text-xl font-black">豆豆計算「150 ＋ 100 ÷ 10 × 5」，他從哪一步開始做錯？</h2>
+                </div>
+
+                <div class="bg-[#FEF2F2] p-4 rounded-2xl border-2 border-[#EF4444] tw-math-block space-y-2">
+                    <div class="font-bold">150 ＋ 100 ÷ 10 × 5</div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-red-200">
+                        <span class="tw-math-step">＝ 150 ＋ 100 ÷ 50</span>
+                        <button onclick="checkBugStep(1)" class="pikmin-btn bg-[#FEE2E2] text-[#DC2626] px-3 py-1 rounded-lg font-black text-xs">✕ 步驟一錯在這裡</button>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-red-200">
+                        <span class="tw-math-step">＝ 150 ＋ 2</span>
+                        <button onclick="checkBugStep(2)" class="pikmin-btn bg-[#FEE2E2] text-[#DC2626] px-3 py-1 rounded-lg font-black text-xs">✕ 步驟二錯在這裡</button>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-red-200">
+                        <span class="tw-math-step">＝ 152</span>
+                        <button onclick="checkBugStep(3)" class="pikmin-btn bg-[#FEE2E2] text-[#DC2626] px-3 py-1 rounded-lg font-black text-xs">✕ 步驟三錯在這裡</button>
+                    </div>
+                </div>
+
+                <div id="bug-correction" class="hidden bg-[#ECFDF5] p-4 rounded-2xl border-2 border-[#059669] tw-math-block">
+                    <div class="font-black text-[#065F46] mb-1">✅ 正確訂正區（乘除同級，應由左而右先算 100 ÷ 10）：</div>
+                    <div>150 ＋ 100 ÷ 10 × 5</div>
+                    <div class="tw-math-step">＝ 150 ＋ 10 × 5</div>
+                    <div class="tw-math-step">＝ 150 ＋ 50</div>
+                    <div class="tw-math-step">＝ 200</div>
+                    <div class="font-black text-[#059669] mt-1">答：200</div>
+                </div>
+            </div>
+
+            <!-- 練習百分百 單元類似題練習區 -->
+            <div id="practice-quiz" class="pikmin-card p-5 sm:p-6 bg-gradient-to-br from-[#ECFDF5] to-[#D8F3DC] space-y-4"></div>
+        </section>
+
+    </main>
+
+    <script>
+        // ================= 全域狀態與皮克敏哨音系統 =================
+        let pikminScore = 5;
+        let soundEnabled = true;
+        const solvedSet = new Set();
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-toggle');
+            btn.textContent = soundEnabled ? '📯 哨音：開' : '🔇 哨音：關';
+            if (soundEnabled) playPikminWhistle(true);
+        }
+
+        // 使用 Tone.js 合成清脆的皮克敏召集哨音
+        async function playPikminWhistle(isSuccess = true) {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                await Tone.start();
+                const synth = new Tone.Synth({
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.02, decay: 0.12, sustain: 0.2, release: 0.2 }
+                }).toDestination();
+                const now = Tone.now();
+                if (isSuccess) {
+                    synth.triggerAttackRelease('C6', '16n', now);
+                    synth.triggerAttackRelease('E6', '16n', now + 0.08);
+                    synth.triggerAttackRelease('G6', '8n', now + 0.16);
+                } else {
+                    synth.triggerAttackRelease('E4', '16n', now);
+                    synth.triggerAttackRelease('C4', '8n', now + 0.12);
+                }
+            } catch (e) {
+                // 忽略瀏覽器音訊權限限制
+            }
+        }
+
+        function showToast(icon, msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-icon').textContent = icon;
+            document.getElementById('toast-msg').textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 3500);
+        }
+
+        function addScore(key, pts, msg) {
+            playPikminWhistle(true);
+            if (!solvedSet.has(key)) {
+                solvedSet.add(key);
+                pikminScore += Math.max(1, Math.round(pts / 5));
+                document.getElementById('score-count').textContent = pikminScore;
+            }
+            showToast('🌱', msg);
+        }
+
+        // ================= 分頁切換 =================
+        function switchTab(tabId) {
+            const tabs = ['warm', 'sec81', 'sec82', 'sec83', 'sec84', 'quiz'];
+            tabs.forEach(t => {
+                document.getElementById('panel-' + t).classList.add('hidden');
+                document.getElementById('tab-' + t).classList.remove('tab-active');
+            });
+            document.getElementById('panel-' + tabId).classList.remove('hidden');
+            document.getElementById('tab-' + tabId).classList.add('tab-active');
+            playPikminWhistle(true);
+        }
+
+        // ================= 暖身題邏輯 =================
+        function checkWarmPencil(btn, val) {
+            if (val === 99) {
+                btn.classList.add('bg-[#D1FAE5]', 'border-[#059669]');
+                document.getElementById('warm-pencil-sol').classList.remove('hidden');
+                addScore('warm-pencil', 10, '太棒了！四人小隊每人 2 枝共 8 枝，792 ÷ 8 ＝ 99 元！');
+            } else {
+                playPikminWhistle(false);
+                btn.classList.add('bg-[#FEE2E2]');
+                showToast('🍄', '再算一次喔！四人小隊每人 2 枝，總共有 4 × 2 ＝ 8 枝鉛筆！');
+            }
+        }
+
+        // ================= 8-1 互動分裝與判斷 =================
+        function setPencilStep(step) {
+            const box = document.getElementById('pencil-visual');
+            if (!box) return;
+            box.innerHTML = '';
+            if (step === 0) {
+                for (let i = 0; i < 24; i++) {
+                    box.innerHTML += `<span class="bg-amber-100 border border-amber-400 px-2 py-1 rounded-lg text-xs font-bold">✏️</span>`;
+                }
+            } else if (step === 1) {
+                for (let p = 0; p < 12; p++) {
+                    box.innerHTML += `<span class="bg-blue-100 border-2 border-blue-400 px-2.5 py-1 rounded-xl text-xs font-black">📦 ✏️✏️</span>`;
+                }
+            } else {
+                for (let b = 0; b < 4; b++) {
+                    box.innerHTML += `<span class="bg-emerald-100 border-2 border-emerald-600 px-3 py-2 rounded-2xl text-xs sm:text-sm font-black">🎁 第${b + 1}盒 (3包=6枝)</span>`;
+                }
+            }
+        }
+
+        function checkSameDiff(btn, isCorrect, msg) {
+            const parent = btn.parentElement;
+            const btns = parent.querySelectorAll('button');
+            if (isCorrect) {
+                btns.forEach(b => {
+                    b.textContent = b.textContent.replace('☑', '☐');
+                    b.classList.remove('bg-[#D1FAE5]', 'bg-[#FEE2E2]');
+                });
+                btn.textContent = btn.textContent.replace('☐', '☑');
+                btn.classList.add('bg-[#D1FAE5]');
+                addScore(msg.slice(0, 12), 10, msg);
+            } else {
+                playPikminWhistle(false);
+                btn.classList.add('bg-[#FEE2E2]');
+                showToast('🍄', msg);
+            }
+        }
+
+        function checkNum(inputId, target, key, successMsg) {
+            const el = document.getElementById(inputId);
+            if (!el || el.value.trim() === '') {
+                showToast('✏️', '請先輸入數字再檢查喔！');
+                return;
+            }
+            if (Number(el.value.trim()) === target) {
+                el.classList.remove('bg-red-50');
+                el.classList.add('bg-[#ECFDF5]', 'border-[#059669]', 'text-[#065F46]');
+                addScore(key, 10, successMsg);
+            } else {
+                playPikminWhistle(false);
+                el.classList.add('bg-red-50');
+                showToast('🍄', '差一點點，再仔細算算看喔！');
+            }
+        }
+
+        // ================= 8-3 面積切換與計算機 =================
+        function setAreaMode(mode) {
+            const box = document.getElementById('area-box');
+            const formula = document.getElementById('area-formula');
+            if (mode === 'split') {
+                box.children[0].classList.add('border-r-2', 'border-dashed');
+                formula.innerHTML = `
+                    <div>22 × 16 ＋ 8 × 16</div>
+                    <div class="tw-math-step">＝ 352 ＋ 128</div>
+                    <div class="tw-math-step">＝ 480（平方公尺）</div>
+                `;
+            } else {
+                box.children[0].classList.remove('border-r-2', 'border-dashed');
+                formula.innerHTML = `
+                    <div>( 22 ＋ 8 ) × 16</div>
+                    <div class="tw-math-step">＝ 30 × 16</div>
+                    <div class="tw-math-step">＝ 480（平方公尺）</div>
+                `;
+            }
+            playPikminWhistle(true);
+        }
+
+        let calcExpr = '';
+        function pressCalc(ch) {
+            calcExpr += ch;
+            document.getElementById('calc-display').textContent = calcExpr;
+        }
+        function clearCalc() {
+            calcExpr = '';
+            document.getElementById('calc-display').textContent = '0';
+        }
+        function evalCalc() {
+            try {
+                const res = Function('"use strict";return (' + calcExpr + ')')();
+                document.getElementById('calc-display').textContent = res;
+                if (res === 823350) {
+                    addScore('calc-998', 15, '太神啦！不用 9 也算出了 825 × 998 ＝ 823350！');
+                }
+                calcExpr = String(res);
+            } catch (e) {
+                document.getElementById('calc-display').textContent = '算式錯誤';
+                calcExpr = '';
+            }
+        }
+
+        // ================= 8-4 糖果取多補少動畫 =================
+        function animateCandy(balanced) {
+            const a = balanced ? 25 : 20;
+            const b = 25;
+            const c = balanced ? 25 : 30;
+            document.getElementById('candy-a').textContent = a + ' 顆';
+            document.getElementById('candy-b').textContent = b + ' 顆';
+            document.getElementById('candy-c').textContent = c + ' 顆';
+            document.getElementById('candy-dots-a').textContent = '🍬'.repeat(a);
+            document.getElementById('candy-dots-b').textContent = '🍬'.repeat(b);
+            document.getElementById('candy-dots-c').textContent = '🍬'.repeat(c);
+            if (balanced) playPikminWhistle(true);
+        }
+
+        // ================= 練習百分百是非題與捉蟲 =================
+        const tfItems = [
+            { q: '① 128 ÷ 8 ÷ 4 和 128 ÷ ( 8 ÷ 4 ) 的答案會相同。', ans: false, exp: '錯！128 ÷ 8 ÷ 4 ＝ 4，但 128 ÷ ( 8 ÷ 4 ) ＝ 64，不相同！' },
+            { q: '② 500 ÷ 20 ÷ 5 和 500 ÷ 5 ÷ 20 的答案會相同。', ans: true, exp: '對！連除的算式，先除哪一個數結果都一樣（都是 5）。' },
+            { q: '③ 47 × 99 ＋ 53 × 99 可以將算式整理成 ( 47 ＋ 53 ) × 99。', ans: true, exp: '對！這是分配律的應用，湊成 100 × 99 ＝ 9900 超好算！' },
+            { q: '④ 500 × 107 － 500 × 7 可以將算式整理成 500 × ( 107 － 7 )。', ans: true, exp: '對！減法分配律，整理成 500 × 100 ＝ 50000！' }
+        ];
+
+        function initTF() {
+            const box = document.getElementById('tf-container');
+            if (!box) return;
+            box.innerHTML = tfItems.map((item, idx) => `
+                <div class="bg-[#F8FAFC] p-3.5 rounded-xl border-2 border-[#1B4332] flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-bold text-sm sm:text-base">${item.q}</span>
+                    <div class="flex gap-2">
+                        <button onclick="checkTF(${idx}, true, this)" class="pikmin-btn bg-white px-4 py-1.5 rounded-xl font-black text-sm">○</button>
+                        <button onclick="checkTF(${idx}, false, this)" class="pikmin-btn bg-white px-4 py-1.5 rounded-xl font-black text-sm">✕</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function checkTF(idx, pick, btn) {
+            const item = tfItems[idx];
+            if (pick === item.ans) {
+                btn.classList.add('bg-[#D1FAE5]');
+                addScore('tf-' + idx, 10, item.exp);
+            } else {
+                playPikminWhistle(false);
+                btn.classList.add('bg-[#FEE2E2]');
+                showToast('🍄', item.exp);
+            }
+        }
+
+        function checkBugStep(step) {
+            if (step === 1) {
+                document.getElementById('bug-correction').classList.remove('hidden');
+                addScore('bug-step-1', 15, '觀察力滿分！步驟一就錯了，應該先算 100 ÷ 10 ＝ 10 才對！');
+            } else {
+                playPikminWhistle(false);
+                showToast('🔍', '再往上看一步！豆豆在第一步就把 10 × 5 先算成 50 了！');
+            }
+        }
+
+        // ================= 各單元「類似題隨機練習產生器」（每單元 6 題，共 36 題） =================
+        const unitPracticeBank = {
+            warm: [
+                {
+                    tag: '類似題 1・先除再乘速算',
+                    question: '計算：42 × 9 ÷ 6 ＝ ？',
+                    hint: '先算 42 ÷ 6 再乘以 9 會更好算喔！',
+                    answer: 63,
+                    unit: '',
+                    steps: ['42 × 9 ÷ 6', '＝ 42 ÷ 6 × 9', '＝ 7 × 9', '＝ 63'],
+                    ansText: '答：63'
+                },
+                {
+                    tag: '類似題 2・湊 1000 搬運術',
+                    question: '計算：125 × 19 × 8 ＝ ？',
+                    hint: '125 和 8 是湊成 1000 的好朋友！',
+                    answer: 19000,
+                    unit: '',
+                    steps: ['125 × 19 × 8', '＝ ( 125 × 8 ) × 19', '＝ 1000 × 19', '＝ 19000'],
+                    ansText: '答：19000'
+                },
+                {
+                    tag: '類似題 3・野柳紀念品應用',
+                    question: '紀念品店販賣明信片，老師買給 5 人小隊，每人 3 張，一共付了 450 元，一張明信片是多少元？',
+                    hint: '可以先算總共有幾張明信片，再用 450 元去除。',
+                    answer: 30,
+                    unit: '元',
+                    steps: ['450 ÷ ( 5 × 3 )', '＝ 450 ÷ 15', '＝ 30'],
+                    ansText: '答：30元'
+                },
+                {
+                    tag: '類似題 4・有括號先算',
+                    question: '計算：( 185 ＋ 115 ) ÷ 15 × 4 ＝ ？',
+                    hint: '有括號要先算括號裡面的 185 ＋ 115 ＝ 300 喔！',
+                    answer: 80,
+                    unit: '',
+                    steps: ['( 185 ＋ 115 ) ÷ 15 × 4', '＝ 300 ÷ 15 × 4', '＝ 20 × 4', '＝ 80'],
+                    ansText: '答：80'
+                },
+                {
+                    tag: '類似題 5・先乘除後加減',
+                    question: '計算：350 － 24 × 5 ＋ 60 ＝ ？',
+                    hint: '先算乘法 24 × 5 ＝ 120，再由左而右計算加減！',
+                    answer: 290,
+                    unit: '',
+                    steps: ['350 － 24 × 5 ＋ 60', '＝ 350 － 120 ＋ 60', '＝ 230 ＋ 60', '＝ 290'],
+                    ansText: '答：290'
+                },
+                {
+                    tag: '類似題 6・湊 100 速算',
+                    question: '計算：25 × 37 × 4 ＝ ？',
+                    hint: '25 和 4 是湊成 100 的好朋友！',
+                    answer: 3700,
+                    unit: '',
+                    steps: ['25 × 37 × 4', '＝ ( 25 × 4 ) × 37', '＝ 100 × 37', '＝ 3700'],
+                    ansText: '答：3700'
+                }
+            ],
+            sec81: [
+                {
+                    tag: '類似題 1・連除巧算',
+                    question: '計算：2400 ÷ 25 ÷ 4 ＝ ？',
+                    hint: '把後面兩數先相乘：25 × 4 ＝ 100！',
+                    answer: 24,
+                    unit: '',
+                    steps: ['2400 ÷ 25 ÷ 4', '＝ 2400 ÷ ( 25 × 4 )', '＝ 2400 ÷ 100', '＝ 24'],
+                    ansText: '答：24'
+                },
+                {
+                    tag: '類似題 2・分裝箱子問題',
+                    question: '烘焙坊做了 1440 個手工餅乾，每 12 個裝成一盒，每 6 盒裝成一箱，一共可以裝成幾箱？',
+                    hint: '先算一箱有 12 × 6 ＝ 72 個，或連除兩次。',
+                    answer: 20,
+                    unit: '箱',
+                    steps: ['1440 ÷ ( 12 × 6 )', '＝ 1440 ÷ 72', '＝ 20'],
+                    ansText: '答：20箱'
+                },
+                {
+                    tag: '類似題 3・交換除數順序',
+                    question: '計算：5600 ÷ 35 ÷ 80 ＝ ？',
+                    hint: '先算 5600 ÷ 80 ＝ 70，再除以 35 超快！',
+                    answer: 2,
+                    unit: '',
+                    steps: ['5600 ÷ 35 ÷ 80', '＝ 5600 ÷ 80 ÷ 35', '＝ 70 ÷ 35', '＝ 2'],
+                    ansText: '答：2'
+                },
+                {
+                    tag: '類似題 4・連除湊 1000',
+                    question: '計算：9000 ÷ 125 ÷ 8 ＝ ？',
+                    hint: '後面兩個除數相乘：125 × 8 ＝ 1000！',
+                    answer: 9,
+                    unit: '',
+                    steps: ['9000 ÷ 125 ÷ 8', '＝ 9000 ÷ ( 125 × 8 )', '＝ 9000 ÷ 1000', '＝ 9'],
+                    ansText: '答：9'
+                },
+                {
+                    tag: '類似題 5・飲料裝箱問題',
+                    question: '工廠生產了 720 瓶果汁，每 6 瓶裝成一手，每 4 手裝成一箱，一共可以裝成幾箱？',
+                    hint: '一箱有 6 × 4 ＝ 24 瓶，用 720 ÷ ( 6 × 4 ) 算算看。',
+                    answer: 30,
+                    unit: '箱',
+                    steps: ['720 ÷ ( 6 × 4 )', '＝ 720 ÷ 24', '＝ 30'],
+                    ansText: '答：30箱'
+                },
+                {
+                    tag: '類似題 6・交換除數巧算',
+                    question: '計算：4500 ÷ 25 ÷ 90 ＝ ？',
+                    hint: '4500 先除以 90 會變成 50，再除以 25 超好算！',
+                    answer: 2,
+                    unit: '',
+                    steps: ['4500 ÷ 25 ÷ 90', '＝ 4500 ÷ 90 ÷ 25', '＝ 50 ÷ 25', '＝ 2'],
+                    ansText: '答：2'
+                }
+            ],
+            sec82: [
+                {
+                    tag: '類似題 1・連減變減去總和',
+                    question: '果園採收了 800 顆蘋果，三天分別賣出 245 顆、155 顆和 180 顆，還剩下幾顆蘋果？',
+                    hint: '先把三天賣出的加起來：245 ＋ 155 ＝ 400。',
+                    answer: 220,
+                    unit: '顆',
+                    steps: ['800 － 245 － 155 － 180', '＝ 800 － ( 245 ＋ 155 ＋ 180 )', '＝ 800 － 580', '＝ 220'],
+                    ansText: '答：220顆'
+                },
+                {
+                    tag: '類似題 2・買東西找零併式',
+                    question: '4 瓶果汁賣 120 元，媽媽買了 12 瓶，付一張 500 元鈔票，可以找回幾元？',
+                    hint: '12 瓶是 4 瓶的 ( 12 ÷ 4 ) 倍喔！',
+                    answer: 140,
+                    unit: '元',
+                    steps: ['500 － 120 × ( 12 ÷ 4 )', '＝ 500 － 120 × 3', '＝ 500 － 360', '＝ 140'],
+                    ansText: '答：140元'
+                },
+                {
+                    tag: '類似題 3・反推單價問題',
+                    question: '買 6 個麵包和 4 瓶牛奶共花了 340 元，1 個麵包賣 30 元，1 瓶牛奶賣多少元？',
+                    hint: '先從 340 元扣掉 6 個麵包的錢，再平分給 4 瓶牛奶。',
+                    answer: 40,
+                    unit: '元',
+                    steps: ['( 340 － 30 × 6 ) ÷ 4', '＝ ( 340 － 180 ) ÷ 4', '＝ 160 ÷ 4', '＝ 40'],
+                    ansText: '答：40元'
+                },
+                {
+                    tag: '類似題 4・文具湊整百加法',
+                    question: '計算：235 ＋ 480 ＋ 165 ＋ 120 ＝ ？',
+                    hint: '235 配 165 湊成 400，480 配 120 湊成 600！',
+                    answer: 1000,
+                    unit: '',
+                    steps: ['235 ＋ 480 ＋ 165 ＋ 120', '＝ ( 235 ＋ 165 ) ＋ ( 480 ＋ 120 )', '＝ 400 ＋ 600', '＝ 1000'],
+                    ansText: '答：1000'
+                },
+                {
+                    tag: '類似題 5・多層包裝連除',
+                    question: '文具廠生產 4800 枝鉛筆，每 12 枝裝一打，每 5 打裝一盒，每 8 盒裝一箱，一共可裝成幾箱？',
+                    hint: '先把一箱有幾枝算出來：12 × 5 × 8 ＝ 480 枝！',
+                    answer: 10,
+                    unit: '箱',
+                    steps: ['4800 ÷ ( 12 × 5 × 8 )', '＝ 4800 ÷ 480', '＝ 10'],
+                    ansText: '答：10箱'
+                },
+                {
+                    tag: '類似題 6・等值交換單價問題',
+                    question: '一本筆記本 80 元，9 本筆記本和 24 枝原子筆的價錢剛好相同，工廠生產 100 枝原子筆，共可賣得多少元？',
+                    hint: '先算 1 枝原子筆多少元：( 80 × 9 ) ÷ 24 ＝ 30 元！',
+                    answer: 3000,
+                    unit: '元',
+                    steps: ['80 × 9 ÷ 24 × 100', '＝ 720 ÷ 24 × 100', '＝ 30 × 100', '＝ 3000'],
+                    ansText: '答：3000元'
+                }
+            ],
+            sec83: [
+                {
+                    tag: '類似題 1・加法分配律',
+                    question: '計算：64 × 73 ＋ 64 × 27 ＝ ？',
+                    hint: '把共同的 64 提出來：64 × ( 73 ＋ 27 )',
+                    answer: 6400,
+                    unit: '',
+                    steps: ['64 × 73 ＋ 64 × 27', '＝ 64 × ( 73 ＋ 27 )', '＝ 64 × 100', '＝ 6400'],
+                    ansText: '答：6400'
+                },
+                {
+                    tag: '類似題 2・減法分配律（接近 1000）',
+                    question: '計算：420 × 998 ＝ ？',
+                    hint: '把 998 想成 ( 1000 － 2 )！',
+                    answer: 419160,
+                    unit: '',
+                    steps: ['420 × 998', '＝ 420 × ( 1000 － 2 )', '＝ 420 × 1000 － 420 × 2', '＝ 420000 － 840', '＝ 419160'],
+                    ansText: '答：419160'
+                },
+                {
+                    tag: '類似題 3・隱藏的 × 1',
+                    question: '計算：854 × 101 － 854 ＝ ？',
+                    hint: '後面的 854 可以看成 854 × 1 喔！',
+                    answer: 85400,
+                    unit: '',
+                    steps: ['854 × 101 － 854', '＝ 854 × ( 101 － 1 )', '＝ 854 × 100', '＝ 85400'],
+                    ansText: '答：85400'
+                },
+                {
+                    tag: '類似題 4・拆解 4004 × 25',
+                    question: '計算：4004 × 25 ＝ ？',
+                    hint: '把 4004 拆成 ( 4000 ＋ 4 )，再分別乘以 25！',
+                    answer: 100100,
+                    unit: '',
+                    steps: ['4004 × 25', '＝ ( 4000 ＋ 4 ) × 25', '＝ 4000 × 25 ＋ 4 × 25', '＝ 100000 ＋ 100', '＝ 100100'],
+                    ansText: '答：100100'
+                },
+                {
+                    tag: '類似題 5・接近 100 的乘法',
+                    question: '計算：65 × 99 ＝ ？',
+                    hint: '把 99 想成 ( 100 － 1 )！',
+                    answer: 6435,
+                    unit: '',
+                    steps: ['65 × 99', '＝ 65 × ( 100 － 1 )', '＝ 65 × 100 － 65 × 1', '＝ 6500 － 65', '＝ 6435'],
+                    ansText: '答：6435'
+                },
+                {
+                    tag: '類似題 6・隱藏的 ＋ 1',
+                    question: '計算：99 × 538 ＋ 538 ＝ ？',
+                    hint: '後面的 538 可以看成 1 × 538 喔！',
+                    answer: 53800,
+                    unit: '',
+                    steps: ['99 × 538 ＋ 538', '＝ ( 99 ＋ 1 ) × 538', '＝ 100 × 538', '＝ 53800'],
+                    ansText: '答：53800'
+                }
+            ],
+            sec84: [
+                {
+                    tag: '類似題 1・平時考平均分數',
+                    question: '皮克敏小隊四次採集任務分數分別是 86 分、92 分、90 分和 96 分，平均分數是幾分？',
+                    hint: '把四次分數加起來再除以 4。',
+                    answer: 91,
+                    unit: '分',
+                    steps: ['( 86 ＋ 92 ＋ 90 ＋ 96 ) ÷ 4', '＝ 364 ÷ 4', '＝ 91'],
+                    ansText: '答：91分'
+                },
+                {
+                    tag: '類似題 2・已知平均反推最後一次分數',
+                    question: '小華前四次數學測驗的平均分數是 85 分，第五次測驗要考幾分，才會讓五次平均分數變成 87 分？',
+                    hint: '五次總分 ( 87 × 5 ) 減去前四次總分 ( 85 × 4 )。',
+                    answer: 95,
+                    unit: '分',
+                    steps: ['87 × 5 － 85 × 4', '＝ 435 － 340', '＝ 95'],
+                    ansText: '答：95分'
+                },
+                {
+                    tag: '類似題 3・有重複次數的平均',
+                    question: '弟弟五次國語小考，前兩次都考 90 分，後三次分別考 94 分、96 分、95 分，這五次的平均分數是幾分？',
+                    hint: '總分是 90 × 2 ＋ 94 ＋ 96 ＋ 95，再除以 5。',
+                    answer: 93,
+                    unit: '分',
+                    steps: ['( 90 × 2 ＋ 94 ＋ 96 ＋ 95 ) ÷ 5', '＝ 465 ÷ 5', '＝ 93'],
+                    ansText: '答：93分'
+                },
+                {
+                    tag: '類似題 4・取多補少補差額',
+                    question: '紅、黃、藍三隻皮克敏分別搬了 18 顆、24 顆和 30 顆果實，如果每隻平均搬一樣多，藍皮克敏要給紅皮克敏幾顆？',
+                    hint: '先算出平均每隻搬 ( 18 ＋ 24 ＋ 30 ) ÷ 3 ＝ 24 顆！',
+                    answer: 6,
+                    unit: '顆',
+                    steps: ['( 18 ＋ 24 ＋ 30 ) ÷ 3 ＝ 24', '30 － 24 ＝ 6'],
+                    ansText: '答：6顆'
+                },
+                {
+                    tag: '類似題 5・三人聚餐平均分攤',
+                    question: '三人一起去野餐，小花出 320 元、小草出 210 元、小樹出 190 元，三人平均分攤費用，每人要出幾元？',
+                    hint: '先把三人花的錢全部加起來，再除以 3。',
+                    answer: 240,
+                    unit: '元',
+                    steps: ['( 320 ＋ 210 ＋ 190 ) ÷ 3', '＝ 720 ÷ 3', '＝ 240'],
+                    ansText: '答：240元'
+                },
+                {
+                    tag: '類似題 6・五科目標平均反推',
+                    question: '小明的國語、社會、自然、英語四科平均是 86 分，如果想讓五科平均變成 88 分，數學要考幾分？',
+                    hint: '數學要考 88 分，再加上幫前面 4 科各補 2 分 ( 2 × 4 ＝ 8 分 )！',
+                    answer: 96,
+                    unit: '分',
+                    steps: ['88 × 5 － 86 × 4', '＝ 440 － 344', '＝ 96'],
+                    ansText: '答：96分'
+                }
+            ],
+            quiz: [
+                {
+                    tag: '總複習類似題 1・先乘除後加減',
+                    question: '計算：240 － 180 ÷ 15 × 4 ＝ ？',
+                    hint: '先算 180 ÷ 15 ＝ 12，再乘以 4，最後才被 240 減！',
+                    answer: 192,
+                    unit: '',
+                    steps: ['240 － 180 ÷ 15 × 4', '＝ 240 － 12 × 4', '＝ 240 － 48', '＝ 192'],
+                    ansText: '答：192'
+                },
+                {
+                    tag: '總複習類似題 2・超商購物找零',
+                    question: '小美帶 600 元去超市，買了 3 瓶各 115 元的洗髮精，和一條 145 元的牙膏，會找回多少元？',
+                    hint: '列成一個算式：600 － ( 115 × 3 ＋ 145 )',
+                    answer: 110,
+                    unit: '元',
+                    steps: ['600 － ( 115 × 3 ＋ 145 )', '＝ 600 － ( 345 ＋ 145 )', '＝ 600 － 490', '＝ 110'],
+                    ansText: '答：110元'
+                },
+                {
+                    tag: '總複習類似題 3・分配律綜合應用',
+                    question: '計算：38 × 146 － 38 × 46 ＋ 200 ＝ ？',
+                    hint: '前面兩項先用分配律：38 × ( 146 － 46 ) ＝ 3800！',
+                    answer: 4000,
+                    unit: '',
+                    steps: ['38 × 146 － 38 × 46 ＋ 200', '＝ 38 × ( 146 － 46 ) ＋ 200', '＝ 38 × 100 ＋ 200', '＝ 3800 ＋ 200', '＝ 4000'],
+                    ansText: '答：4000'
+                },
+                {
+                    tag: '總複習類似題 4・糕點包裝賣錢',
+                    question: '一盒鳳梨酥賣 150 元，店家製作了 600 個鳳梨酥，每 5 個裝一袋，每 2 袋裝一盒，共可賣得多少元？',
+                    hint: '一盒有 5 × 2 ＝ 10 個，先算可以裝成幾盒，再乘以 150 元！',
+                    answer: 9000,
+                    unit: '元',
+                    steps: ['150 × [ 600 ÷ ( 5 × 2 ) ]', '＝ 150 × ( 600 ÷ 10 )', '＝ 150 × 60', '＝ 9000'],
+                    ansText: '答：9000元'
+                },
+                {
+                    tag: '總複習類似題 5・四則混合陷阱題',
+                    question: '計算：180 ＋ 120 ÷ 6 × 5 ＝ ？',
+                    hint: '小心！要先算 120 ÷ 6 ＝ 20，再乘以 5，最後才加 180！',
+                    answer: 280,
+                    unit: '',
+                    steps: ['180 ＋ 120 ÷ 6 × 5', '＝ 180 ＋ 20 × 5', '＝ 180 ＋ 100', '＝ 280'],
+                    ansText: '答：280'
+                },
+                {
+                    tag: '總複習類似題 6・看電影平均分攤差額',
+                    question: '三人去看電影，小牧付電影票 600 元，小婷付爆米花 150 元，小光付飲料 150 元。平均分攤後，小婷要給小牧幾元？',
+                    hint: '平均每人出 ( 600 ＋ 150 ＋ 150 ) ÷ 3 ＝ 300 元，小婷只出了 150 元，所以要補 150 元！',
+                    answer: 150,
+                    unit: '元',
+                    steps: ['( 600 ＋ 150 ＋ 150 ) ÷ 3 ＝ 300', '300 － 150 ＝ 150'],
+                    ansText: '答：150元'
+                }
+            ]
+        };
+
+        const practiceIndex = { warm: 0, sec81: 0, sec82: 0, sec83: 0, sec84: 0, quiz: 0 };
+
+        function renderUnitPractice(unitKey) {
+            const container = document.getElementById('practice-' + unitKey);
+            if (!container) return;
+            const list = unitPracticeBank[unitKey];
+            const idx = practiceIndex[unitKey] % list.length;
+            const item = list[idx];
+
+            container.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-[#52B788] pb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-[#1B4332] text-[#86EFAC] text-xs font-black px-3 py-1 rounded-full">🌱 皮克敏類似題特訓 (${idx + 1}/${list.length})</span>
+                        <span class="text-xs font-black text-[#15803D] bg-white px-2.5 py-0.5 rounded-full border border-[#2D6A4F]">${item.tag}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="randomUnitPractice('${unitKey}')" class="pikmin-btn bg-white hover:bg-[#F0FDF4] text-[#1B4332] px-3 py-1.5 rounded-xl font-black text-xs sm:text-sm flex items-center gap-1">
+                            🎲 隨機抽題
+                        </button>
+                        <button onclick="nextUnitPractice('${unitKey}')" class="pikmin-btn bg-[#FACC15] hover:bg-[#FEF08A] text-[#1B4332] px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm flex items-center gap-1">
+                            🔄 再出下一題類似題
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl border-2 border-[#1B4332] space-y-3">
+                    <p class="font-black text-base sm:text-lg text-[#1B4332]">${item.question}</p>
+                    <p class="text-xs sm:text-sm font-bold text-[#2D6A4F] bg-[#F0FDF4] px-3 py-1.5 rounded-lg inline-block">💡 小提示：${item.hint}</p>
+
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <span class="font-bold text-sm">你的答案：</span>
+                        <input type="number" step="any" id="prac-in-${unitKey}" class="w-32 px-3 py-1.5 border-2 border-[#1B4332] rounded-xl font-black text-center" placeholder="輸入數字">
+                        <span class="font-bold text-sm">${item.unit}</span>
+                        <button onclick="checkUnitPractice('${unitKey}', ${idx})" class="pikmin-btn bg-[#4ADE80] px-4 py-1.5 rounded-xl font-black text-sm">送出檢查</button>
+                        <button onclick="document.getElementById('prac-sol-${unitKey}').classList.toggle('hidden')" class="pikmin-btn bg-white px-3 py-1.5 rounded-xl font-bold text-xs text-gray-700">👀 看課本算式</button>
+                    </div>
+                </div>
+
+                <div id="prac-sol-${unitKey}" class="hidden bg-white p-4 rounded-xl border-2 border-[#059669] tw-math-block text-sm">
+                    <p class="font-black text-[#065F46] mb-1">📘 台灣數學課本標準算式：</p>
+                    ${item.steps.map((s, i) => `<div class="${i > 0 ? 'tw-math-step' : ''}">${s}</div>`).join('')}
+                    <div class="font-black text-[#DC2626] mt-1">${item.ansText}</div>
+                </div>
+            `;
+        }
+
+        function nextUnitPractice(unitKey) {
+            practiceIndex[unitKey] = (practiceIndex[unitKey] + 1) % unitPracticeBank[unitKey].length;
+            renderUnitPractice(unitKey);
+            playPikminWhistle(true);
+        }
+
+        function randomUnitPractice(unitKey) {
+            const len = unitPracticeBank[unitKey].length;
+            let next = Math.floor(Math.random() * len);
+            if (next === practiceIndex[unitKey] && len > 1) {
+                next = (next + 1) % len;
+            }
+            practiceIndex[unitKey] = next;
+            renderUnitPractice(unitKey);
+            playPikminWhistle(true);
+        }
+
+        function checkUnitPractice(unitKey, idx) {
+            const item = unitPracticeBank[unitKey][idx];
+            const input = document.getElementById('prac-in-' + unitKey);
+            if (input.value.trim() === '') {
+                showToast('✏️', '請先輸入答案再送出喔！');
+                return;
+            }
+            if (Number(input.value.trim()) === item.answer) {
+                input.classList.remove('bg-red-50');
+                input.classList.add('bg-[#ECFDF5]', 'border-[#059669]', 'text-[#065F46]');
+                document.getElementById('prac-sol-' + unitKey).classList.remove('hidden');
+                addScore(`prac-${unitKey}-${idx}`, 10, `太厲害了！答對類似題，拔出一隻新皮克敏！`);
+            } else {
+                playPikminWhistle(false);
+                input.classList.add('bg-red-50');
+                showToast('🍄', '差一點點！可以點「小提示」或再算算看喔！');
+            }
+        }
+
+        // 頁面載入初始化
+        window.onload = function () {
+            setPencilStep(0);
+            animateCandy(false);
+            initTF();
+            Object.keys(unitPracticeBank).forEach(renderUnitPractice);
+        };
+    </script>
+</body>
+</html>
